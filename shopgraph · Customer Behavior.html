@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>shopgraph · Customer Behavior</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0713;--card:#150f22;--card2:#1d1530;--tx:#f3eefc;--mu:#9a8fb5;--ac:#a78bfa;--ac2:#7c3aed;--tl:#2dd4bf;--ln:#2a2040;--cv:#100a1b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f3f0fa;--card:#fff;--card2:#efe9fb;--tx:#1b1330;--mu:#6b6285;--ln:#ddd3f2;--cv:#faf8ff}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 Manrope,system-ui,sans-serif;display:flex;min-height:100vh}
+nav{width:60px;flex:none;border-right:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0}
+nav button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mu);background:none;border:0;cursor:pointer;padding:0}
+nav button:hover{color:var(--tx)}nav button.on{background:var(--card2);color:var(--ac)}nav button:focus-visible{outline:2px solid var(--ac)}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-width:0;padding:18px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.logo{font-weight:800;font-size:26px;background:linear-gradient(90deg,#c4b5fd,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:auto}
+.pill{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:8px 14px;font-size:13px;color:var(--mu)}
+.pill b{color:var(--tx);font-size:15px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px;min-width:0}
+h2{margin:0 0 4px;font-size:18px;font-weight:800}h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.sub{color:var(--mu);font-size:12.5px;margin:0 0 12px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kp .card b{display:block;font-size:30px;font-weight:800;margin-top:2px}.kp span{color:var(--mu);font-size:13px}
+.fl{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{width:84px;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.chip{background:var(--card2);color:var(--tx);border:1px solid transparent;border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip small{display:block;color:var(--mu);font-size:11px}
+.chip.on{background:linear-gradient(180deg,#c4b5fd,#a78bfa);color:#1b1330}.chip.on small{color:#3b2a6b}
+.chip:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.g2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.col{display:grid;gap:16px;align-content:start}
+canvas{display:block;width:100%;border-radius:16px;background:var(--cv);cursor:pointer}
+.lg{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;color:var(--mu);font-size:12px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.dt{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}.dt dt{color:var(--mu)}.dt dd{margin:0;text-align:right;font-weight:600}
+.ag{display:grid;grid-template-columns:90px 1fr 56px;gap:8px;align-items:center;font-size:13px;margin:9px 0}
+.ag div.bar{height:9px;border-radius:9px;background:var(--card2);overflow:hidden}.ag div.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7c3aed,#c4b5fd);transition:width .5s}
+.ag em{font-style:normal;text-align:right;font-weight:600}
+svg{width:100%;height:auto;display:block;overflow:visible}.t{fill:var(--mu);font-size:11px;font-family:inherit}
+.note{color:var(--mu);font-size:12px;text-align:center}
+@media(max-width:900px){.kp{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}}
+@media(max-width:640px){nav{display:none}main{padding:14px}.row label{width:100%}}
+</style></head><body>
+<nav aria-label="Sections">
+<button class="on" data-t="top" title="Overview" aria-label="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+<button data-t="net-card" title="Network graph" aria-label="Network graph"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7l7.4 .8M7 8.3l1.5 7.3M16.6 10l-5.8 6.3"/></svg></button>
+<button data-t="charts" title="Charts" aria-label="Charts"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
+</nav>
+<main>
+<header id="top"><div class="logo">shopgraph</div>
+<div class="pill"><b id="pc">3,900</b> customers in view</div>
+<div class="pill"><b id="ps">27%</b> subscribers</div></header>
+
+<section class="kp" aria-label="Key metrics">
+<div class="card"><span>Number of customers</span><b id="k1"></b></div>
+<div class="card"><span>Average review rating</span><b id="k2"></b></div>
+<div class="card"><span>Average purchase amount</span><b id="k3"></b></div>
+<div class="card"><span>Total revenue</span><b id="k4"></b></div></section>
+
+<section class="card fl" aria-label="Filters"><div id="fl" style="display:grid;gap:10px"></div></section>
+
+<section class="g2">
+<div class="card" id="net-card"><h2>Customer–category network</h2><p class="sub" id="ns"></p>
+<canvas id="net" aria-label="Network graph of customers linked to category and shipping hubs"></canvas>
+<div class="lg"><span><i style="background:none;border:2px solid var(--tl);border-radius:6px;width:14px;height:7px"></i>Category / shipping hub</span><span><i style="background:var(--tl)"></i>Non-subscriber</span><span><i style="background:var(--ac2)"></i>Subscriber</span></div></div>
+<div class="col">
+<div class="card"><h3>Select a node</h3><div id="det" class="sub">Click a hub or a customer dot to see its details.</div></div>
+<div class="card"><h3>Customers by subscription</h3><div id="dn"></div></div>
+<div class="card"><h3>Revenue by age group</h3><div id="ag"></div></div></div>
+</section>
+
+<section class="g3" id="charts">
+<div class="card"><h3>Revenue by category</h3><p class="sub">Bars: total revenue · dotted line: average purchase ($)</p><div id="c1"></div></div>
+<div class="card"><h3>Sales by category</h3><p class="sub">Number of purchases</p><div id="c2"></div></div>
+</section>
+<p class="note">Interactive demo: 3,900 simulated rows calibrated to the report’s totals (category, gender, subscription and age-group figures). Connect the SQL Server table to replace them with real records.</p>
+</main>
+<script>
+let sd=11;const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const CATS=['Clothing','Accessories','Footwear','Outerwear'],CN=[1737,1240,599,324],CM=[60,59.8,60.3,57.2];
+const SH=['Standard','Express','Free Shipping','Next Day Air','2-Day Shipping','Store Pickup'];
+const AGS=['Young Adult','Middle-aged','Adult','Senior'],AR=[[18,25],[40,59],[26,39],[60,70]],AW=[.275,.255,.24,.23];
+const rows=[];let id=1;
+CATS.forEach((c,ci)=>{for(let i=0;i<CN[ci];i++){let u=rnd(),a=0;while(a<3&&u>AW[a]){u-=AW[a];a++}
+const amt=Math.max(20,Math.min(100,Math.round(CM[ci]+(rnd()-.5)*80)));
+rows.push({id:0,c,age:AR[a][0]+Math.floor(rnd()*(AR[a][1]-AR[a][0]+1)),ag:AGS[a],g:rnd()<.68?'Male':'Female',amt,sub:rnd()<.27?'Yes':'No',ship:SH[Math.floor(rnd()*6)],rat:Math.round(Math.max(2.5,Math.min(5,3.75+(rnd()+rnd()+rnd()-1.5)*1.2))*10)/10})}});
+for(let i=rows.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]]}
+rows.forEach((r,i)=>r.id=i+1);
+const $=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US'),avg=(a,k)=>a.length?a.reduce((s,r)=>s+r[k],0)/a.length:0;
+const f={c:null,g:null,sub:null,ship:null};
+const G=[['c','Category',CATS],['g','Gender',['Female','Male']],['sub','Subscription',['Yes','No']],['ship','Shipping',SH]];
+const data=()=>rows.filter(r=>(!f.c||r.c==f.c)&&(!f.g||r.g==f.g)&&(!f.sub||r.sub==f.sub)&&(!f.ship||r.ship==f.ship));
+function chips(){$('#fl').innerHTML=G.map(([k,l,v])=>`<div class="row"><label>${l}</label>${v.map(x=>{const n=k=='c'?CN[CATS.indexOf(x)]:0;return `<button class="chip${f[k]==x?' on':''}" data-k="${k}" data-v="${x}" aria-pressed="${f[k]==x}">${k=='sub'?(x=='Yes'?'Subscribed':'Not subscribed'):x}${n?`<small>${(n/39).toFixed(1)}% of sales</small>`:''}</button>`}).join('')}</div>`).join('')}
+$('#fl').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;f[k]=f[k]==b.dataset.v?null:b.dataset.v;sel=null;render()};
+const sm=p=>{let d=`M${p[0][0]},${p[0][1]}`;for(let i=1;i<p.length;i++){const m=[(p[i-1][0]+p[i][0])/2,(p[i-1][1]+p[i][1])/2];d+=` Q${p[i-1][0]},${p[i-1][1]} ${m[0]},${m[1]}`}return d+` T${p[p.length-1][0]},${p[p.length-1][1]}`};
+function charts(d){
+const W=420,H=200,P=28,cs=CATS.map(c=>d.filter(r=>r.c==c)),rev=cs.map(a=>a.reduce((s,r)=>s+r.amt,0)),mx=Math.max(...rev,1),sl=(W-2*P)/4;
+let s=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>`;
+const pts=[];
+rev.forEach((v,i)=>{const h=(H-2*P)*v/mx,x=P+i*sl+sl*.2;s+=`<rect x="${x}" y="${H-P-h}" width="${sl*.6}" height="${h}" rx="7" fill="url(#b1)" style="transition:all .4s"/><text class="t" x="${x+sl*.3}" y="${H-P+15}" text-anchor="middle">${CATS[i]}</text>`;if(v)s+=`<text class="t" x="${x+sl*.3}" y="${H-P-h-5}" text-anchor="middle">$${fmt(v/1000*10)/10}K</text>`;
+if(cs[i].length)pts.push([x+sl*.3,H-P-(H-2*P)*(avg(cs[i],'amt')-50)/15,avg(cs[i],'amt')])});
+if(pts.length>1)s+=`<path d="${sm(pts)}" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#2dd4bf"/><text class="t" x="${p[0]+8}" y="${p[1]-7}">$${p[2].toFixed(1)}</text>`);
+$('#c1').innerHTML=s+'</svg>';
+const ct=cs.map(a=>a.length),mc=Math.max(...ct,1),q=ct.map((v,i)=>[P+i*sl+sl/2,H-P-(H-2*P)*v/mc]);
+let t=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".55"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>`;
+t+=`<path d="${sm(q)} L${q[3][0]},${H-P} L${q[0][0]},${H-P}Z" fill="url(#a1)"/><path d="${sm(q)}" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>`;
+q.forEach((p,i)=>t+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#a78bfa"/><text class="t" x="${p[0]}" y="${p[1]-10}" text-anchor="middle">${fmt(ct[i])}</text><text class="t" x="${p[0]}" y="${H-P+15}" text-anchor="middle">${CATS[i]}</text>`);
+$('#c2').innerHTML=t+'</svg>';
+const ar=AGS.map(a=>d.filter(r=>r.ag==a).reduce((s,r)=>s+r.amt,0)),am=Math.max(...ar,1);
+$('#ag').innerHTML=AGS.map((a,i)=>`<div class="ag"><span>${a}</span><div class="bar"><i style="width:${ar[i]/am*100}%"></i></div><em>$${(ar[i]/1000).toFixed(1)}K</em></div>`).join('');
+const y=d.filter(r=>r.sub=='Yes').length,p=d.length?y/d.length:0,C=2*Math.PI*52;
+$('#dn').innerHTML=`<div style="display:flex;align-items:center;gap:18px"><svg viewBox="0 0 130 130" style="width:130px;flex:none"><circle cx="65" cy="65" r="52" fill="none" stroke="#2dd4bf" stroke-width="16" opacity=".85"/><circle cx="65" cy="65" r="52" fill="none" stroke="#7c3aed" stroke-width="16" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 65 65)" style="transition:all .5s"/><text x="65" y="71" text-anchor="middle" style="fill:var(--tx);font-size:20px;font-weight:800">${fmt(d.length)}</text></svg><div class="sub" style="margin:0;line-height:2"><span style="color:#7c3aed">●</span> Subscribed ${Math.round(p*100)}%<br><span style="color:#2dd4bf">●</span> Not subscribed ${Math.round((1-p)*100)}%</div></div>`}
+let nodes=[],edges=[],alpha=0,sel=null,W=800,H=480,raf=0,col={};const cv=$('#net'),cx=cv.getContext('2d');
+function size(){const d=devicePixelRatio||1;W=cv.parentElement.clientWidth-36;H=Math.max(340,Math.min(500,W*.68));cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0)}
+function build(d){const hc=f.c?[f.c]:CATS,hs=f.ship?[f.ship]:SH,R=Math.min(W,H)/2;nodes=[];const hub={};
+CATS.forEach((c,i)=>{if(hc.includes(c)){const a=-Math.PI/2+i*Math.PI/2+.4;hub['c'+c]={h:1,t:'c',name:c,x:W/2+Math.cos(a)*R*.3,y:H/2+Math.sin(a)*R*.3};nodes.push(hub['c'+c])}});
+SH.forEach((c,i)=>{if(hs.includes(c)){const a=-Math.PI/2+i*Math.PI/3;hub['s'+c]={h:1,t:'s',name:c,x:W/2+Math.cos(a)*R*.72*1.25,y:H/2+Math.sin(a)*R*.72};nodes.push(hub['s'+c])}});
+const st=Math.max(1,Math.ceil(d.length/260));let n=0;
+for(let i=0;i<d.length;i+=st){const r=d[i],nd={r,x:W/2+(rnd()-.5)*60,y:H/2+(rnd()-.5)*60,vx:0,vy:0,a:hub['c'+r.c],b:hub['s'+r.ship]};if(nd.a&&nd.b){nodes.push(nd);n++}}
+$('#ns').textContent=`Graph of ${n} sampled customers linked to category and shipping hubs`;
+col={tx:getComputedStyle(document.documentElement).getPropertyValue('--tx')};alpha=1;cancelAnimationFrame(raf);tick()}
+function tick(){const cs=nodes.filter(n=>!n.h);
+if(alpha>.012){alpha*=.965;
+for(const n of cs){for(const[h,L,k]of[[n.a,62,.03],[n.b,130,.012]]){const dx=h.x-n.x,dy=h.y-n.y,d=Math.hypot(dx,dy)||1,F=(d-L)*k;n.vx+=dx/d*F;n.vy+=dy/d*F}}
+for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=cs[i],b=cs[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26&&d>0){const F=(26-d)*.04;a.vx+=dx/d*F;a.vy+=dy/d*F;b.vx-=dx/d*F;b.vy-=dy/d*F}}
+for(const n of cs){n.vx*=.8;n.vy*=.8;n.x=Math.max(8,Math.min(W-8,n.x+n.vx*alpha*3));n.y=Math.max(8,Math.min(H-8,n.y+n.vy*alpha*3))}}
+draw();if(alpha>.012)raf=requestAnimationFrame(tick)}
+function draw(){cx.clearRect(0,0,W,H);cx.lineWidth=.8;
+for(const n of nodes){if(n.h)continue;cx.strokeStyle=n.r.sub=='Yes'?'rgba(124,58,237,.38)':'rgba(45,212,191,.25)';cx.beginPath();cx.moveTo(n.a.x,n.a.y);cx.lineTo(n.x,n.y);cx.lineTo(n.b.x,n.b.y);cx.stroke()}
+for(const n of nodes){if(n.h)continue;cx.fillStyle=n.r.sub=='Yes'?'#7c3aed':'#2dd4bf';cx.beginPath();cx.arc(n.x,n.y,n==sel?6:3.4,0,7);cx.fill();if(n==sel){cx.strokeStyle=col.tx;cx.lineWidth=2;cx.stroke();cx.lineWidth=.8}}
+cx.font='600 11px Manrope,sans-serif';cx.textAlign='center';
+for(const n of nodes){if(!n.h)continue;cx.strokeStyle=n==sel?'#a78bfa':'#2dd4bf';cx.lineWidth=n.t=='c'?4:3;cx.fillStyle=getComputedStyle(cv).backgroundColor;cx.beginPath();cx.ellipse(n.x,n.y,n.t=='c'?20:15,n.t=='c'?9:7,0,0,7);cx.fill();cx.stroke();cx.fillStyle=col.tx;cx.fillText(n.name,n.x,n.y-(n.t=='c'?16:12))}cx.lineWidth=.8}
+cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=16;for(const n of nodes){const d=Math.hypot(n.x-x,n.y-y)-(n.h?6:0);if(d<bd){bd=d;best=n}}sel=best;draw();details()};
+function details(){const el=$('#det');if(!sel){el.className='sub';el.textContent='Click a hub or a customer dot to see its details.';return}el.className='';
+const L=(a)=>`<dl class="dt">${a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+if(sel.h){const a=data().filter(r=>sel.t=='c'?r.c==sel.name:r.ship==sel.name);el.innerHTML=`<b>${sel.name}</b> <span class="sub">${sel.t=='c'?'category':'shipping type'}</span>`+L([['Customers',fmt(a.length)],['Revenue','$'+fmt(a.reduce((s,r)=>s+r.amt,0))],['Avg purchase','$'+avg(a,'amt').toFixed(2)],['Avg rating',avg(a,'rat').toFixed(2)],['Subscribers',Math.round(a.filter(r=>r.sub=='Yes').length/(a.length||1)*100)+'%']])}
+else{const r=sel.r;el.innerHTML=`<b>Customer #${r.id}</b>`+L([['Age / gender',`${r.age} · ${r.g}`],['Age group',r.ag],['Category',r.c],['Shipping',r.ship],['Purchase','$'+r.amt],['Rating',r.rat],['Subscribed',r.sub]])}}
+function render(){const d=data();chips();
+$('#k1').textContent=fmt(d.length);$('#k2').textContent=avg(d,'rat').toFixed(2);$('#k3').textContent='$'+avg(d,'amt').toFixed(2);$('#k4').textContent='$'+fmt(d.reduce((s,r)=>s+r.amt,0));
+$('#pc').textContent=fmt(d.length);$('#ps').textContent=Math.round(d.filter(r=>r.sub=='Yes').length/(d.length||1)*100)+'%';
+charts(d);build(d);details()}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();build(data())},150)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.getElementById(b.dataset.t).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b))});
+size();render();
+</script></body></html>
